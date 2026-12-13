@@ -6,7 +6,7 @@ export const dynamic = 'force-dynamic';
 
 export default async function DiagPage() {
   const jar = await cookies();
-  const header = headers();
+  const header = await headers();
   const rawCookie = header.get('cookie') ?? '';
   const token = jar.get(SESSION_COOKIE)?.value ?? '';
   const payload = await verifySession(token || undefined);
@@ -19,7 +19,7 @@ export default async function DiagPage() {
   try {
     const store = await getStore();
     backend = store.backend;
-    const list = await store.getUsers();
+    const list = await store.listUsers();
     users = list.length;
     adminId = list.find((item) => item.email === 'admin@michluxe.com')?.id ?? '';
   } catch (error) {

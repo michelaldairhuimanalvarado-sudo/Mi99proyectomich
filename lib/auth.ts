@@ -37,9 +37,9 @@ async function getSecret(): Promise<string> {
 }
 
 /** Reads a cookie from the raw request header, as a fallback to the cookie jar. */
-function readCookieHeader(name: string): string | undefined {
+async function readCookieHeader(name: string): Promise<string | undefined> {
   try {
-    const header = headers().get('cookie');
+    const header = (await headers()).get('cookie');
     if (!header) return undefined;
     for (const part of header.split(';')) {
       const index = part.indexOf('=');
