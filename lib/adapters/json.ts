@@ -32,8 +32,13 @@ type DB = {
   orders: Order[];
 };
 
-let dbCache: DB | null = null;
-let lock: Promise<unknown> = Promise.resolve();
+type SharedDbState = { cache: DB | null; lock: Promise<unknown> };
+
+// Anchored on globalThis so every server module instance (pages, route handlers)
+// shares one cache and one write lock instead of keeping divergent copies.
+const sharedState = ((
+  globalThis as typeof globalThis & { __michLuxeDbState?: SharedDbState }
+).__michLuxeDbState ??= { cache: null, lock: Promise.resolve() });
 
 function uid(prefix: string): string {
   return `${prefix}-${crypto.randomBytes(6).toString('hex')}`;
@@ -73,7 +78,7 @@ async function writeDb(db: DB): Promise<void> {
 }
 
 async function readDb(): Promise<DB> {
-  if (dbCache) return dbCache;
+  if (sharedState.cache) return sharedState.cache;
   try {
     const raw = await fs.readFile(DB_FILE, 'utf8');
     const parsed = JSON.parse(raw) as DB;
@@ -82,18 +87,23 @@ async function readDb(): Promise<DB> {
     parsed.categories = parsed.categories || [];
     parsed.products = parsed.products || [];
     parsed.orders = parsed.orders || [];
-    dbCache = parsed;
+    sharedState.cache = parsed;
   } catch {
     const initial = await buildInitialDb();
-    dbCache = initial;
-    await writeDb(initial);
+    sharedState.cache = initial;
+    try {
+      await writeDb(initial);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      console.warn(`[MICH LUXE] No se pudo escribir ${DB_FILE} (${message}). Los datos quedan en memoria.`);
+    }
   }
-  return dbCache;
+  return sharedState.cache;
 }
 
 function withLock<T>(fn: () => Promise<T>): Promise<T> {
-  const next = lock.then(fn, fn);
-  lock = next.catch(() => undefined);
+  const next = sharedState.lock.then(fn, fn);
+  sharedState.lock = next.catch(() => undefined);
   return next;
 }
 
@@ -101,7 +111,12 @@ async function mutate<T>(fn: (db: DB) => Promise<T> | T): Promise<T> {
   return withLock(async () => {
     const db = await readDb();
     const result = await fn(db);
-    await writeDb(db);
+    try {
+      await writeDb(db);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      console.warn(`[MICH LUXE] Cambio guardado solo en memoria (${message}).`);
+    }
     return result;
   });
 }

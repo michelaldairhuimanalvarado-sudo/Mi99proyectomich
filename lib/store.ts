@@ -8,7 +8,10 @@ export function isSupabaseConfigured(): boolean {
   );
 }
 
-let resolved: Promise<DataStore> | null = null;
+// Anchored on globalThis so pages and route handlers reuse the same resolved store.
+const storeState = ((
+  globalThis as typeof globalThis & { __michLuxeStore?: { resolved: Promise<DataStore> | null } }
+).__michLuxeStore ??= { resolved: null });
 
 async function resolveStore(): Promise<DataStore> {
   if (!isSupabaseConfigured()) return jsonStore;
@@ -27,8 +30,8 @@ async function resolveStore(): Promise<DataStore> {
 
 /** Returns the active data store (Supabase when reachable, local otherwise). */
 export function getStore(): Promise<DataStore> {
-  if (!resolved) resolved = resolveStore();
-  return resolved;
+  if (!storeState.resolved) storeState.resolved = resolveStore();
+  return storeState.resolved;
 }
 
 export async function getSettings() {
