@@ -1,5 +1,5 @@
 import crypto from 'node:crypto';
-import { cookies } from 'next/headers';
+import { cookies, headers } from 'next/headers';
 import type { Role, User, UserRecord } from './types';
 import { getStore } from './store';
 
@@ -12,21 +12,59 @@ function b64url(input: string | Buffer): string {
   return Buffer.from(input).toString('base64url');
 }
 
+let cachedSecret: string | null = null;
+
 async function getSecret(): Promise<string> {
   const envSecret = process.env.AUTH_SECRET;
   if (envSecret && envSecret.length >= 16) return envSecret;
+  if (cachedSecret) return cachedSecret;
 
   const store = await getStore();
   const settings = await store.getSettings();
-  if (settings.sessionSecret) return settings.sessionSecret;
+  if (settings.sessionSecret) {
+    cachedSecret = settings.sessionSecret;
+    return settings.sessionSecret;
+  }
 
   const generated = crypto.randomBytes(32).toString('hex');
+  cachedSecret = generated;
   try {
     await store.saveSettings({ sessionSecret: generated });
   } catch {
     /* almacenamiento no disponible: se usa un secreto efímero */
   }
   return generated;
+}
+
+/** Reads a cookie from the raw request header, as a fallback to the cookie jar. */
+function readCookieHeader(name: string): string | undefined {
+  try {
+    const header = headers().get('cookie');
+    if (!header) return undefined;
+    for (const part of header.split(';')) {
+      const index = part.indexOf('=');
+      if (index === -1) continue;
+      if (part.slice(0, index).trim() !== name) continue;
+      return decodeURIComponent(part.slice(index + 1).trim());
+    }
+  } catch {
+    /* fuera de una petición de servidor */
+  }
+  return undefined;
+}
+
+/** Resolves the session token from the cookie jar, falling back to the raw header. */
+export async function readSessionToken(): Promise<string | undefined> {
+  const jar = await cookies();
+  const fromJar = jar.get(SESSION_COOKIE)?.value;
+  if (fromJar) return fromJar;
+  return readCookieHeader(SESSION_COOKIE);
+}
+
+/** Diagnostic helper: stable fingerprint of the active session secret. */
+export async function secretFingerprint(): Promise<string> {
+  const secret = await getSecret();
+  return crypto.createHash('sha256').update(secret).digest('hex').slice(0, 12);
 }
 
 export async function signSession(payload: { uid: string; role: Role }): Promise<string> {
@@ -78,8 +116,7 @@ export function publicUser(user: UserRecord): User {
 }
 
 export async function getCurrentUser(): Promise<User | null> {
-  const jar = await cookies();
-  const payload = await verifySession(jar.get(SESSION_COOKIE)?.value);
+  const payload = await verifySession(await readSessionToken());
   if (!payload) return null;
   try {
     const store = await getStore();
