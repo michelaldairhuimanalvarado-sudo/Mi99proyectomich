@@ -1,0 +1,6 @@
+node_modules
+.next
+data
+.git
+*.log
+file_*.png
