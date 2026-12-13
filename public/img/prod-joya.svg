@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" width="800" height="800" role="img">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b0a0e"/>
+      <stop offset="55%" stop-color="#131119"/>
+      <stop offset="100%" stop-color="#08070a"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="42%" r="62%">
+      <stop offset="0%" stop-color="#d4af37" stop-opacity="0.30"/>
+      <stop offset="55%" stop-color="#d4af37" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#d4af37" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="metal" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f0d98c"/>
+      <stop offset="45%" stop-color="#d4af37"/>
+      <stop offset="100%" stop-color="#8a6d22"/>
+    </linearGradient>
+    <filter id="soft"><feGaussianBlur stdDeviation="14"/></filter>
+  </defs>
+  <rect width="800" height="800" fill="url(#bg)"/>
+  <ellipse cx="400" cy="352" rx="336" ry="336" fill="url(#glow)"/>
+  <circle cx="400" cy="330" r="230" fill="none" stroke="url(#metal)" stroke-width="1" opacity="0.4"/>
+    <ellipse cx="400" cy="640" rx="180" ry="26" fill="#000" opacity="0.5" filter="url(#soft)"/>
+    <g transform="translate(400 430) scale(1.15)" fill="none" stroke="url(#metal)" stroke-width="4">
+  <circle cx="0" cy="48" r="86"/>
+  <circle cx="0" cy="48" r="68" stroke-width="1.6" opacity="0.65"/>
+  <path d="M-50 -22 L0 -104 L50 -22 Z" stroke-width="3.4"/>
+  <path d="M-50 -22 L0 10 L50 -22" stroke-width="1.8" opacity="0.8"/>
+  <line x1="0" y1="-104" x2="0" y2="10" stroke-width="1.6" opacity="0.7"/>
+  
+</g>
+  <text x="400" y="754" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="31" letter-spacing="9" fill="#f0d98c" opacity="0.92">ANILLO ÉTOILE</text>
+  <text x="400" y="778" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" letter-spacing="4" fill="#9a95a3">Oro 18k · diamante</text>
+</svg>

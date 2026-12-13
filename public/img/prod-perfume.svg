@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" width="800" height="800" role="img">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b0a0e"/>
+      <stop offset="55%" stop-color="#131119"/>
+      <stop offset="100%" stop-color="#08070a"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="42%" r="62%">
+      <stop offset="0%" stop-color="#d4af37" stop-opacity="0.30"/>
+      <stop offset="55%" stop-color="#d4af37" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#d4af37" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="metal" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f0d98c"/>
+      <stop offset="45%" stop-color="#d4af37"/>
+      <stop offset="100%" stop-color="#8a6d22"/>
+    </linearGradient>
+    <filter id="soft"><feGaussianBlur stdDeviation="14"/></filter>
+  </defs>
+  <rect width="800" height="800" fill="url(#bg)"/>
+  <ellipse cx="400" cy="352" rx="336" ry="336" fill="url(#glow)"/>
+  <circle cx="400" cy="330" r="230" fill="none" stroke="url(#metal)" stroke-width="1" opacity="0.4"/>
+    <ellipse cx="400" cy="640" rx="180" ry="26" fill="#000" opacity="0.5" filter="url(#soft)"/>
+    <g transform="translate(400 430) scale(1.25)" fill="none" stroke="url(#metal)" stroke-width="4">
+  <rect x="-78" y="-90" width="156" height="230" rx="38"/>
+  <rect x="-30" y="-126" width="60" height="40" rx="8" stroke-width="3.2"/>
+  <rect x="-40" y="-178" width="80" height="54" rx="12" fill="url(#metal)" stroke="none" opacity="0.78"/>
+  <line x1="-52" y1="-14" x2="52" y2="-14" stroke-width="1.8" opacity="0.7"/>
+  <text x="0" y="44" text-anchor="middle" font-family="Georgia, serif" font-size="34" letter-spacing="8" fill="#f0d98c" stroke="none">ML</text>
+  <line x1="-52" y1="78" x2="52" y2="78" stroke-width="1.8" opacity="0.7"/>
+  
+</g>
+  <text x="400" y="754" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="31" letter-spacing="9" fill="#f0d98c" opacity="0.92">ÉLIXIR NOIR</text>
+  <text x="400" y="778" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" letter-spacing="4" fill="#9a95a3">Eau de parfum · 100 ml</text>
+</svg>
