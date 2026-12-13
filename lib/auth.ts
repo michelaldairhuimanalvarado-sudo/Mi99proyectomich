@@ -61,12 +61,6 @@ export async function readSessionToken(): Promise<string | undefined> {
   return readCookieHeader(SESSION_COOKIE);
 }
 
-/** Diagnostic helper: stable fingerprint of the active session secret. */
-export async function secretFingerprint(): Promise<string> {
-  const secret = await getSecret();
-  return crypto.createHash('sha256').update(secret).digest('hex').slice(0, 12);
-}
-
 export async function signSession(payload: { uid: string; role: Role }): Promise<string> {
   const secret = await getSecret();
   const body: SessionPayload = { ...payload, exp: Date.now() + MAX_AGE_SECONDS * 1000 };
